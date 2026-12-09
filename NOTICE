@@ -1,0 +1,19 @@
+FestivaPulseAI — Canonical Attribution & Provenance Notice
+Copyright (c) 2026 Sivasubramanian. All Rights Reserved.
+
+Original Author:        Sivasubramanian (https://github.com/sivasubramanian86)
+Canonical Repository:   https://github.com/sivasubramanian86/FestivaPulseAI
+Genesis Commit:         2e23bf6 (2026-10-25T13:32:44Z)
+Live Web Application:   https://festivapulseai.web.app/
+Live Cloud Run API:     https://festivapulse-api-404886684705.us-central1.run.app/health
+Official Video Demo:    https://youtu.be/PTt57WTm0E8
+
+MANDATORY ATTRIBUTION REQUIREMENT:
+If you clone, fork, study, or reference this repository, you MUST retain this
+NOTICE file and the LICENSE file intact and give clear, prominent credit to
+Sivasubramanian with a direct link to:
+  https://github.com/sivasubramanian86/FestivaPulseAI
+
+Submitting this codebase (or any modified/renamed derivative) to hackathons,
+coding competitions, or academic evaluations without the Author's explicit
+written permission is strictly prohibited under LICENSE Section 2.

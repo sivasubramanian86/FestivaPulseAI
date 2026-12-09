@@ -20,6 +20,14 @@ app = FastAPI(
     title="FestivaPulseAI",
     description="Autonomous Event Resilience Copilot & Day-of-Event Operating System for PromptWars Virtual [Challenge 5]",
     version="1.0.0",
+    contact={
+        "name": "Sivasubramanian",
+        "url": "https://github.com/sivasubramanian86/FestivaPulseAI",
+    },
+    license_info={
+        "name": "Proprietary Source-Available Portfolio & Anti-Plagiarism License",
+        "url": "https://github.com/sivasubramanian86/FestivaPulseAI/blob/master/LICENSE",
+    },
 )
 
 # Standard-compliant CORS configuration supporting multi-origin clients and evaluators

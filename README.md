@@ -1,3 +1,8 @@
+> [!NOTE]
+> **OFFICIAL PORTFOLIO SHOWCASE BY SIVASUBRAMANIAN**  
+> **Original Author:** [Sivasubramanian](https://github.com/sivasubramanian86) | **Canonical Repo:** [`sivasubramanian86/FestivaPulseAI`](https://github.com/sivasubramanian86/FestivaPulseAI)  
+> *Cloning or referencing requires prominent attribution to the original author and repository (see [NOTICE](NOTICE)). Unauthorized re-hosting, attribution stripping, or submission to hackathons/competitions is strictly prohibited under [LICENSE](LICENSE).*
+
 # FestivaPulseAI
 
 > **Autonomous Multi-Agent Event Architect & Live-Venue Resilience Operating System**  
@@ -11,7 +16,7 @@
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff.svg)](https://vitejs.dev)
 [![Google Vertex AI](https://img.shields.io/badge/Vertex_AI-Gemini_2.5_Flash-4285F4.svg)](https://cloud.google.com/vertex-ai)
 [![Google ADK](https://img.shields.io/badge/Agent_Mesh-Google_ADK-orange.svg)](ARCHITECTURE.md)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-Proprietary_Portfolio-blue.svg)](LICENSE)
 [![Repo Size](https://img.shields.io/badge/Repo_Size-399_KB_(<10MB)-success.svg)](scripts/verify_repo_size.ps1)
 
 ---
@@ -330,6 +335,7 @@ docs/                 Architecture, Testing, Accessibility, and Deployment bluep
 
 ---
 
-## 13. License & Governance
+## 13. License, Attribution & Governance
 
-Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details.
+Licensed under the **Proprietary Source-Available Portfolio & Anti-Plagiarism License** — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for mandatory attribution and usage restrictions.  
+Any permitted clone, fork, or citation must credit **Sivasubramanian** and link back to [`https://github.com/sivasubramanian86/FestivaPulseAI`](https://github.com/sivasubramanian86/FestivaPulseAI).

@@ -2,6 +2,12 @@
   "name": "festivapulse-ui",
   "private": true,
   "version": "1.0.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Sivasubramanian <https://github.com/sivasubramanian86>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sivasubramanian86/FestivaPulseAI.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

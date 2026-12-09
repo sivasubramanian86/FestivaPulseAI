@@ -108,3 +108,11 @@ scripts/*reel*
 *.log
 *.sqlite3
 *.db
+
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json
+
+# Local grievance evidence dossier (keep local only)
+docs/grievance_proof/
