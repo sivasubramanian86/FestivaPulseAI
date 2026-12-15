@@ -8,6 +8,7 @@ Adheres to @01_memory_manager and @02_system_architect.
 
 import json
 import logging
+import os
 import re
 import sqlite3
 from datetime import datetime
@@ -234,4 +235,4 @@ class StorageService:
             self.persist_event(state)
 
 
-storage_service = StorageService()
+storage_service = StorageService(db_path=os.environ.get("DATABASE_PATH", "festivapulse.db"))
