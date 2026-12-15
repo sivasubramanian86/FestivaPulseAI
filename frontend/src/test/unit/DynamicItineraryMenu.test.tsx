@@ -2,8 +2,8 @@
  * FestivaPulseAI — FestivaPulseAI module.
  */
 
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { DynamicItineraryMenu } from '../../components/DynamicItineraryMenu';
 
 describe('DynamicItineraryMenu Unit Tests', () => {
@@ -78,5 +78,135 @@ describe('DynamicItineraryMenu Unit Tests', () => {
     const dinnerTabBtn = screen.getByRole('button', { name: /Gala Dinner Buffet/i });
     fireEvent.click(dinnerTabBtn);
     expect(screen.getByText(/Awadhi Dum Biryani/i)).toBeInTheDocument();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('synchronizes regional profiles from location/vibe props, switches all duration/budget/meal options, and renders dietary summary', () => {
+    const locations = [
+      { loc: 'Chennai Mylapore', vibe: '', expected: /Mylapore Heritage Mandapam/i },
+      { loc: 'Mumbai Marine Drive', vibe: '', expected: /Marine Drive Waterfront Palace/i },
+      { loc: 'Delhi NCR Farmhouse', vibe: '', expected: /Chhatarpur Imperial Farmhouse/i },
+      { loc: 'Bengaluru Palace Grounds', vibe: '', expected: /Palace Grounds Botanical Glasshouse/i },
+      { loc: 'Hyderabad Jubilee', vibe: '', expected: /Taj Falaknuma Enclave/i },
+      { loc: 'Kochi Backwaters', vibe: '', expected: /Kumarakom Backwater Heritage Pavilion/i },
+      { loc: 'Jaipur Amer', vibe: '', expected: /Amer Heritage Fort/i },
+      { loc: 'Dubai Marina', vibe: 'Luxury Destination', expected: /Burj Skyline Terrace/i },
+    ];
+
+    const { rerender } = render(
+      <DynamicItineraryMenu
+        initialGuests={300}
+        location={locations[0].loc}
+        culturalVibe={locations[0].vibe}
+        dietary={{
+          general_veg_pct: 70,
+          vegan_pct: 10,
+          jain_pct: 10,
+          non_veg_pct: 10,
+          allergy_specific_count: 4,
+          children_meals_count: 10,
+          staff_vendor_meals_count: 15,
+        }}
+      />
+    );
+
+    for (const item of locations) {
+      rerender(
+        <DynamicItineraryMenu
+          blueprint={{ expected_guests: 400 } as any}
+          location={item.loc}
+          culturalVibe={item.vibe}
+          dietary={{
+            general_veg_pct: 70,
+            vegan_pct: 10,
+            jain_pct: 10,
+            non_veg_pct: 10,
+            allergy_specific_count: 4,
+            children_meals_count: 10,
+            staff_vendor_meals_count: 15,
+          }}
+        />
+      );
+      expect(screen.getByText(item.expected)).toBeInTheDocument();
+    }
+
+    expect(screen.getByText(/Zero Cross-Contamination Verified/i)).toBeInTheDocument();
+
+    // Also test blueprint.location + blueprint.personalized_themes fallback without location/culturalVibe props
+    rerender(
+      <DynamicItineraryMenu
+        blueprint={{ expected_guests: 220, location: 'Jaipur Amer', personalized_themes: ['Rajput'] } as any}
+      />
+    );
+    expect(screen.getByText(/Amer Heritage Fort/i)).toBeInTheDocument();
+
+    // Test neither location nor blueprint provided (uses initialGuests=0 fallback)
+    rerender(<DynamicItineraryMenu initialGuests={0} />);
+
+    // Exercise hourly, 1d, weekly durations
+    fireEvent.click(screen.getByRole('button', { name: /Hourly \(4h\)/i }));
+    expect(screen.getByText(/Ring Exchange & Couple Stage Felicitations/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Weekly Festival/i }));
+    expect(screen.getByText(/Mega Walima \/ Grand Gala VIP Banquet/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /1-Day Classic/i }));
+
+    // Exercise economy & standard budget tiers + hiTea meal tab + slider
+    fireEvent.click(screen.getByRole('button', { name: /Smart Economy/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cultural Classic/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sundowner Hi-Tea/i }));
+    fireEvent.change(screen.getByLabelText('Simulate Attendance Range Slider'), { target: { value: '500' } });
+    expect(screen.getByText('500 Guests')).toBeInTheDocument();
+  });
+
+  it('handles GPS geolocation across coordinate hubs, errors, and unsupported browsers', () => {
+    const coordsList = [
+      { latitude: 28.6, longitude: 77.2 },   // Delhi
+      { latitude: 19.07, longitude: 72.87 }, // Mumbai
+      { latitude: 17.38, longitude: 78.48 }, // Hyderabad
+      { latitude: 12.97, longitude: 77.59 }, // Bengaluru
+      { latitude: 11.5, longitude: 80.27 },  // Chennai
+      { latitude: 9.93, longitude: 76.26 },  // Kochi
+      { latitude: 11.5, longitude: 78.5 },   // fallback
+    ];
+
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    render(<DynamicItineraryMenu initialGuests={250} />);
+    const gpsBtn = screen.getByRole('button', { name: /Auto-Detect My GPS Venue/i });
+
+    for (const coords of coordsList) {
+      getCurrentPosition.mockImplementationOnce((ok: any) => ok({ coords }));
+      fireEvent.click(gpsBtn);
+      expect(screen.getByText(/GPS Locked:/i)).toBeInTheDocument();
+    }
+
+    // Pending GPS detection state, then resolve with error callback
+    let savedErrCb: any;
+    getCurrentPosition.mockImplementationOnce((_ok: any, err: any) => {
+      savedErrCb = err;
+    });
+    fireEvent.click(gpsBtn);
+    expect(screen.getByText('Detecting GPS...')).toBeInTheDocument();
+    act(() => {
+      savedErrCb({ message: 'User denied' });
+    });
+    expect(screen.getByText(/GPS access User denied/i)).toBeInTheDocument();
+
+    // Unsupported geolocation
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: undefined,
+    });
+    fireEvent.click(gpsBtn);
+    expect(screen.getByText(/Geolocation not supported by browser/i)).toBeInTheDocument();
   });
 });

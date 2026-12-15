@@ -32,16 +32,31 @@ describe('DecisionLedger Component Unit Tests', () => {
         human_approved: true,
         plan_version: 2,
       },
+      {
+        entry_id: '',
+        event_id: 'EVT-TEST',
+        timestamp: new Date().toISOString(),
+        actor: 'Coordinator',
+        what_changed: 'Fallback Key Entry',
+        why_it_changed: 'Verify index key fallback',
+        original_values: {},
+        revised_values: {},
+        calculations_executed: 'Zero drift',
+        gemini_recommendation: 'Approved',
+        human_approved: true,
+        plan_version: 3,
+      },
     ];
 
     render(<DecisionLedger entries={mockEntries} />);
 
     expect(screen.getByText('Immutable Operational Decision Ledger')).toBeInTheDocument();
-    expect(screen.getByText('1 Certified Entries')).toBeInTheDocument();
+    expect(screen.getByText('2 Certified Entries')).toBeInTheDocument();
     expect(screen.getByText('Version v2.0')).toBeInTheDocument();
+    expect(screen.getByText('Fallback Key Entry')).toBeInTheDocument();
     expect(screen.getByText(/Applied Lowest Additional Cost/i)).toBeInTheDocument();
     expect(screen.getByText(/Rapid kitchen batch stretch/i)).toBeInTheDocument();
-    expect(screen.getByText('Human Approved')).toBeInTheDocument();
+    expect(screen.getAllByText('Human Approved').length).toBe(2);
     expect(screen.getByText(/Additional Cost: ₹8,000, Timeline Impact: 15m/i)).toBeInTheDocument();
   });
 });

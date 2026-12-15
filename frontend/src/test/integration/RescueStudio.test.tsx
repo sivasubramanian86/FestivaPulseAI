@@ -30,6 +30,12 @@ describe('RescueStudio Integration Tests', () => {
       shortage_count: 40,
       category: 'General Vegetarian',
     });
+
+    fireEvent.click(screen.getByRole('button', { name: /Simulate -₹80,000 Budget Slash/i }));
+    expect(handleTrigger).toHaveBeenCalledWith('Budget Cut', { budget_cut_amount: 80000 });
+
+    fireEvent.click(screen.getByRole('button', { name: /Test Overcrowding Breach/i }));
+    expect(handleTrigger).toHaveBeenCalledWith('Attendance Surge', { new_guests: 420 });
   });
 
   it('renders 3 comparative recovery strategies and handles proposal approval', async () => {
@@ -113,5 +119,92 @@ describe('RescueStudio Integration Tests', () => {
       'PROP-A',
       'Selected optimal balance of cost and guest comfort'
     );
+  });
+
+  it('renders rejected proposals, zero-cost/zero-delay candidates, and HSE refusal trigger', () => {
+    const handleTrigger = vi.fn();
+    const comparisonWithRejections: RescueStudioComparison = {
+      incident_id: 'COMP-999',
+      event_id: 'EVT-TEST',
+      timestamp: new Date().toISOString(),
+      incident_summary: 'HSE Capacity Overflow',
+      candidate_lowest_cost: {
+        proposal_id: 'PROP-1',
+        strategy_type: 'Lowest Additional Cost',
+        summary: 'Zero cost absorption',
+        action_items: ['Open west courtyard'],
+        additional_cost: 0,
+        remaining_budget_projected: 800000,
+        guests_covered: 350,
+        timeline_impact_minutes: 0,
+        vendor_dependencies: [],
+        unresolved_constraints: [],
+        actions_requiring_human_approval: [],
+        is_feasible: true,
+      },
+      candidate_best_experience: {
+        proposal_id: 'PROP-2',
+        strategy_type: 'Best Guest Experience',
+        summary: 'VIP overflow lounge',
+        action_items: ['Add seating'],
+        additional_cost: 15000,
+        remaining_budget_projected: 785000,
+        guests_covered: 350,
+        timeline_impact_minutes: 10,
+        vendor_dependencies: [],
+        unresolved_constraints: [],
+        actions_requiring_human_approval: ['Approve lounge'],
+        is_feasible: true,
+      },
+      candidate_lowest_disruption: {
+        proposal_id: 'PROP-3',
+        strategy_type: 'Lowest Operational Disruption',
+        summary: 'Staggered dining waves',
+        action_items: ['Split buffet'],
+        additional_cost: 0,
+        remaining_budget_projected: 800000,
+        guests_covered: 350,
+        timeline_impact_minutes: 0,
+        vendor_dependencies: [],
+        unresolved_constraints: [],
+        actions_requiring_human_approval: [],
+        is_feasible: true,
+      },
+      rejected_proposals: [
+        {
+          proposal_id: 'REJ-1',
+          strategy_type: 'Unsafe Squeeze',
+          summary: 'Pack 420 guests into 350 capacity hall',
+          action_items: [],
+          additional_cost: 0,
+          remaining_budget_projected: 800000,
+          guests_covered: 420,
+          timeline_impact_minutes: 0,
+          vendor_dependencies: [],
+          unresolved_constraints: ['HSE Fire Limit'],
+          actions_requiring_human_approval: [],
+          is_feasible: false,
+          infeasibility_reason: 'Violates municipal fire exit clearance bounds.',
+        },
+      ],
+      system_advisory: 'HSE safety gate rejected overcrowded option.',
+    };
+
+    render(
+      <RescueStudio
+        comparison={comparisonWithRejections}
+        onApproveProposal={vi.fn().mockResolvedValue(undefined)}
+        onTriggerTestIncident={handleTrigger}
+        loading={false}
+      />
+    );
+
+    expect(screen.getAllByText('₹0 (Absorbed)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('0 mins').length).toBeGreaterThan(0);
+    expect(screen.getByText('REJECTED: NOT FEASIBLE')).toBeInTheDocument();
+    expect(screen.getByText(/Violates municipal fire exit clearance bounds/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Test HSE Fire Refusal/i }));
+    expect(handleTrigger).toHaveBeenCalledWith('Attendance Surge', { new_guests: 420 });
   });
 });

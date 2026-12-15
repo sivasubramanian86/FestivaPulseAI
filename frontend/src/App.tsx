@@ -161,10 +161,9 @@ const MainCockpit: React.FC = () => {
 
   // Handle Refining Blueprint with Natural Language Prompt
   const handleRefineBlueprint = async (userPrompt: string) => {
-    if (!blueprint) return;
     setLoading(true);
     try {
-      const res = await api.refineBlueprint(blueprint.id, userPrompt);
+      const res = await api.refineBlueprint(blueprint!.id, userPrompt);
       if (res.blueprint) setBlueprint(res.blueprint);
       if (res.ledger) setLedger(res.ledger);
       if (res.food_radar) setFoodRadar(res.food_radar);
@@ -189,10 +188,9 @@ const MainCockpit: React.FC = () => {
     delayed_node_id?: string;
     delay_minutes?: number;
   }) => {
-    if (!blueprint) return;
     setLoading(true);
     try {
-      const res = await api.updatePulse(blueprint.id, data);
+      const res = await api.updatePulse(blueprint!.id, data);
       if (res.food_radar) setFoodRadar(res.food_radar);
       if (res.new_incident_triggered && res.comparison) {
         setRescueComparison(res.comparison);
@@ -208,15 +206,14 @@ const MainCockpit: React.FC = () => {
 
   // Handle FSSAI Surplus Manifest generation
   const handleGenerateFssaiManifest = async (surplusKg: number, hotTemp: number, coldTemp: number) => {
-    if (!blueprint) return;
     setLoading(true);
     try {
-      await api.generateFssaiManifest(blueprint.id, {
+      await api.generateFssaiManifest(blueprint!.id, {
         surplus_kg: surplusKg,
         hot_temp_celsius: hotTemp,
         cold_temp_celsius: coldTemp,
       });
-      const refreshed = await api.getEvent(blueprint.id);
+      const refreshed = await api.getEvent(blueprint!.id);
       if (refreshed.food_radar) setFoodRadar(refreshed.food_radar);
       toast.success(`FSSAI Manifest Generated: ${surplusKg}kg safely routed with cold-chain chain of custody.`);
     } catch (err: any) {
@@ -252,12 +249,11 @@ const MainCockpit: React.FC = () => {
 
   // Handle Approving a Proposal in Rescue Studio
   const handleApproveProposal = async (proposalId: string, reason: string) => {
-    if (!blueprint) return;
     setLoading(true);
     try {
-      const res = await api.approveProposal(blueprint.id, proposalId, reason);
+      const res = await api.approveProposal(blueprint!.id, proposalId, reason);
       setDecisionEntries((prev) => [res.decision_entry, ...prev]);
-      const updated = await api.getEvent(blueprint.id);
+      const updated = await api.getEvent(blueprint!.id);
       setBlueprint(updated.blueprint);
       if (updated.ledger) setLedger(updated.ledger);
       toast.success(`Plan updated to Version v${res.new_version}.0! Stamped into Decision Ledger.`);

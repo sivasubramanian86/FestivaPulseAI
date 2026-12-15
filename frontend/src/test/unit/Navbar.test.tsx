@@ -78,4 +78,61 @@ describe('Navbar Component Unit Tests', () => {
     expect(themeBtn).toBeInTheDocument();
     fireEvent.click(themeBtn);
   });
+
+  it('handles all desktop and mobile tabs, xrayOpen active state, and optional QA modal button', () => {
+    const setActiveTab = vi.fn();
+    const onOpenQAModal = vi.fn();
+
+    const { rerender } = renderWithProviders(
+      <Navbar
+        activeTab="pulse"
+        setActiveTab={setActiveTab}
+        xrayOpen={true}
+        setXrayOpen={vi.fn()}
+        onOpenQAModal={onOpenQAModal}
+        onOpenGuidedTour={vi.fn()}
+      />
+    );
+
+    // Click QA Suite button
+    fireEvent.click(screen.getByRole('button', { name: /QA Suite/i }));
+    expect(onOpenQAModal).toHaveBeenCalledTimes(1);
+
+    // Click all desktop tabs
+    fireEvent.click(screen.getByTestId('tab-blueprint'));
+    fireEvent.click(screen.getByTestId('tab-rescue'));
+    fireEvent.click(screen.getByTestId('tab-ledger'));
+    fireEvent.click(screen.getByTestId('tab-scenario'));
+
+    // Click all mobile tabs
+    fireEvent.click(screen.getByTestId('mobile-tab-blueprint'));
+    fireEvent.click(screen.getByTestId('mobile-tab-pulse'));
+    fireEvent.click(screen.getByTestId('mobile-tab-rescue'));
+    fireEvent.click(screen.getByTestId('mobile-tab-ledger'));
+    fireEvent.click(screen.getByTestId('mobile-tab-scenario'));
+
+    expect(setActiveTab).toHaveBeenCalledWith('blueprint');
+    expect(setActiveTab).toHaveBeenCalledWith('pulse');
+    expect(setActiveTab).toHaveBeenCalledWith('rescue');
+    expect(setActiveTab).toHaveBeenCalledWith('ledger');
+    expect(setActiveTab).toHaveBeenCalledWith('scenario');
+
+    // Rerender with activeTab variants and without onOpenQAModal
+    for (const tab of ['rescue', 'ledger', 'scenario'] as const) {
+      rerender(
+        <ThemeProvider>
+          <I18nProvider>
+            <Navbar
+              activeTab={tab}
+              setActiveTab={setActiveTab}
+              xrayOpen={false}
+              setXrayOpen={vi.fn()}
+              onOpenGuidedTour={vi.fn()}
+            />
+          </I18nProvider>
+        </ThemeProvider>
+      );
+    }
+    expect(screen.queryByRole('button', { name: /QA Suite/i })).not.toBeInTheDocument();
+  });
 });

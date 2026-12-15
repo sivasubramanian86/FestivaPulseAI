@@ -10,7 +10,7 @@
  * @version 2.0.0
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ShieldAlert,
   CheckCircle2,
@@ -45,7 +45,6 @@ export const RescueStudio: React.FC<RescueStudioProps> = ({
   loading,
 }) => {
   const { t } = useTranslation();
-  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
   const approvalReason = 'Selected optimal balance of cost and guest comfort';
 
   if (!comparison) {
@@ -121,7 +120,6 @@ export const RescueStudio: React.FC<RescueStudioProps> = ({
 
   const handleApprove = (proposalId: string) => {
     onApproveProposal(proposalId, approvalReason);
-    setSelectedProposalId(null);
   };
 
   return (
@@ -168,9 +166,7 @@ export const RescueStudio: React.FC<RescueStudioProps> = ({
         {candidates.map(({ prop, tag, borderClass, badge }) => (
           <div
             key={prop.proposal_id}
-            className={`rounded-2xl p-6 border-2 transition-all flex flex-col justify-between shadow-sm bg-white/90 dark:bg-[#140F22]/90 ${
-              selectedProposalId === prop.proposal_id ? 'border-amber-500 ring-2 ring-amber-400 dark:ring-amber-500' : borderClass
-            }`}
+            className={`rounded-2xl p-6 border-2 transition-all flex flex-col justify-between shadow-sm bg-white/90 dark:bg-[#140F22]/90 ${borderClass}`}
           >
             <div>
               <div className="flex items-center justify-between mb-3.5">

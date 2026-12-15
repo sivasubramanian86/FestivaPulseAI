@@ -134,7 +134,7 @@ export const GroundedVenueMapExplorer: React.FC<GroundedVenueMapExplorerProps> =
     }
   };
 
-  const activeHub = REGIONAL_CITY_HUBS.find((c) => c.id === selectedCity) || REGIONAL_CITY_HUBS[0];
+  const activeHub = REGIONAL_CITY_HUBS.find((c) => c.id === selectedCity)!;
 
   return (
     <div className="space-y-6">

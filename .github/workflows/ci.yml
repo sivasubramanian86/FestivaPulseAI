@@ -112,9 +112,9 @@ jobs:
           npm run typecheck
           npm run lint
 
-      - name: Run Classified Vitest Suite (Unit, Integration, E2E)
+      - name: Run Classified Vitest Suite (Unit, Integration, E2E) & 100% Coverage
         working-directory: frontend
-        run: npm test -- --run
+        run: npm run test:coverage
 
       - name: Build Production Frontend Bundle
         working-directory: frontend

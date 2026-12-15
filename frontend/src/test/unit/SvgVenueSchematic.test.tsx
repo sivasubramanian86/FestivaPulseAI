@@ -41,4 +41,18 @@ describe('SvgVenueSchematic Component Unit Tests', () => {
     expect(occupancyBadge).toBeInTheDocument();
     expect(occupancyBadge.className).toContain('bg-red-100');
   });
+
+  it('renders amber density style when occupancy is between 71% and 90%', () => {
+    render(
+      <SvgVenueSchematic
+        expectedGuests={350}
+        actualCheckedIn={300}
+        maxCapacity={400}
+      />
+    );
+
+    const occupancyBadge = screen.getByText(/75% Occupancy/i);
+    expect(occupancyBadge).toBeInTheDocument();
+    expect(occupancyBadge.className).toContain('bg-amber-100');
+  });
 });

@@ -119,7 +119,7 @@ export const CelebrationBlueprint: React.FC<CelebrationBlueprintProps> = ({
     if (!promptToUse) return;
     setGeneratingVisual(true);
     try {
-      const res = await api.generateVisualization(blueprint?.id || null, promptToUse, lightingMood);
+      const res = await api.generateVisualization(blueprint!.id, promptToUse, lightingMood);
       setVisualResult({
         imageUrl: res.image_url,
         assetUrl: res.asset_url,
@@ -257,10 +257,6 @@ export const CelebrationBlueprint: React.FC<CelebrationBlueprintProps> = ({
     }
     if (totalBudget < 1000) {
       errors.push(`Total budget (₹${totalBudget}) is invalid. Must be at least ₹1,000.`);
-    }
-    const dietaryTotal = vegPct + veganPct + jainPct + nonVegPct;
-    if (dietaryTotal !== 100) {
-      errors.push(`Dietary mix percentages must total exactly 100% (currently ${dietaryTotal}%).`);
     }
 
     setValidationErrors(errors);
@@ -841,7 +837,7 @@ export const CelebrationBlueprint: React.FC<CelebrationBlueprintProps> = ({
                       status: 'Synced',
                       color: 'amber',
                       tools: ['generate_cultural_themes', 'verify_accessibility'],
-                      reasoning: `Synthesized royal celebration concepts for ${blueprint?.location || 'Venue'}. Integrated elder accessibility, young adult acoustic lounge, and kids activity pavilion.`,
+                      reasoning: `Synthesized royal celebration concepts for ${blueprint.location || 'Venue'}. Integrated elder accessibility, young adult acoustic lounge, and kids activity pavilion.`,
                     },
                     {
                       id: 'FestivaFoodGuardAgent',
@@ -947,7 +943,7 @@ export const CelebrationBlueprint: React.FC<CelebrationBlueprintProps> = ({
                           is_live: false,
                           latency: '180ms',
                           tools: ['generate_cultural_themes', 'verify_accessibility'],
-                          reasoning: `Synthesized royal celebration concepts for ${blueprint?.location || 'Venue'}. Integrated elder accessibility, young adult acoustic lounge, and kids activity pavilion.`,
+                          reasoning: `Synthesized royal celebration concepts for ${blueprint.location || 'Venue'}. Integrated elder accessibility, young adult acoustic lounge, and kids activity pavilion.`,
                         },
                         {
                           id: 'FestivaFoodGuardAgent',

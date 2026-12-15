@@ -20,9 +20,9 @@ vi.mock('../../services/api', () => ({
           id: 'TC-01',
           name: 'Budget Ledger Conservation (No Double-Counting)',
           category: 'Finance Invariant',
-          passed: true,
+          status: 'PASS',
           assertion: 'Spent + Committed + Planned equals ₹2,00,000 without arithmetic drift',
-          latency_ms: 2.1,
+          duration_ms: 2.1,
         },
       ],
     }),
@@ -63,5 +63,66 @@ describe('QATestRunnerModal Integration Tests', () => {
     const closeBtn = screen.getByRole('button', { name: 'Close' });
     fireEvent.click(closeBtn);
     expect(handleClose).toHaveBeenCalled();
+  });
+
+  it('handles Escape key, backdrop click, failed test results, and API errors', async () => {
+    const handleClose = vi.fn();
+    (api.runQATestSuite as any).mockResolvedValueOnce({
+      all_passed: false,
+      passed_tests: 1,
+      failed_tests: 1,
+      total_tests: 2,
+      total_duration_ms: 12.0,
+      results: [
+        {
+          id: 'TC-01',
+          name: 'Pass Case',
+          category: 'Finance',
+          status: 'PASS',
+          assertion: 'OK',
+          duration_ms: 1.0,
+        },
+        {
+          id: 'TC-02',
+          name: 'Fail Case',
+          category: 'Safety',
+          status: 'FAIL',
+          assertion: 'Capacity exceeded',
+          duration_ms: 2.0,
+        },
+      ],
+    });
+
+    render(<QATestRunnerModal isOpen={true} onClose={handleClose} />);
+    fireEvent.click(screen.getByRole('button', { name: /Run All Test Cases/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('1 Tests Failed')).toBeInTheDocument();
+      expect(screen.getByText('FAIL')).toBeInTheDocument();
+    });
+
+    // Non-escape key should not close
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(handleClose).not.toHaveBeenCalled();
+
+    // Escape key closes
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(handleClose).toHaveBeenCalledTimes(1);
+
+    // Backdrop click closes, inner click does not
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(screen.getByText(/Fail Case/i));
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(dialog);
+    expect(handleClose).toHaveBeenCalledTimes(2);
+
+    // Rejection path
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    (api.runQATestSuite as any).mockRejectedValueOnce(new Error('QA backend down'));
+    fireEvent.click(screen.getByRole('button', { name: /Run All Test Cases/i }));
+    await waitFor(() => {
+      expect(errSpy).toHaveBeenCalled();
+    });
+    errSpy.mockRestore();
   });
 });
