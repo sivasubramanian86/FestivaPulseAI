@@ -23,6 +23,7 @@ async def health_check() -> dict[str, Any]:
         "environment": settings.ENVIRONMENT,
         "gemini_model": settings.GEMINI_MODEL,
         "demo_mode": settings.DEMO_MODE,
+        "execution_mode": settings.execution_mode,
         "timestamp": int(time.time()),
         "repo_size_target": "< 1.5 MB (Enforced < 10 MB)",
         "invariants": {

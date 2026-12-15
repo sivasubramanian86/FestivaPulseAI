@@ -60,8 +60,8 @@ class Settings(BaseSettings):
 
     @property
     def is_vertex_ai_enabled(self) -> bool:
-        """Checks if Vertex AI via GCP ADC / Service Account is enabled."""
-        if self.DEMO_MODE and not os.environ.get("K_SERVICE"):
+        """Checks if Vertex AI via GCP ADC / Service Account is enabled (disabled when DEMO_MODE=True)."""
+        if self.DEMO_MODE:
             return False
         return bool(
             os.environ.get("K_SERVICE") or os.environ.get("GOOGLE_CLOUD_PROJECT") or os.environ.get("GCP_PROJECT")
@@ -70,9 +70,16 @@ class Settings(BaseSettings):
     @property
     def is_live_gemini_enabled(self) -> bool:
         """Checks if a valid Gemini API key or Vertex AI ADC is active for live Google GenAI calls."""
+        if self.DEMO_MODE:
+            return False
         key = self.effective_gemini_key
         has_key = bool(key and key not in ("demo_mode_key", "your_gemini_api_key_here"))
         return has_key or self.is_vertex_ai_enabled
+
+    @property
+    def execution_mode(self) -> str:
+        """Returns explicit machine-readable runtime execution mode ('LIVE' or 'SYNTHETIC')."""
+        return "LIVE" if self.is_live_gemini_enabled else "SYNTHETIC"
 
     @property
     def cors_origin_list(self) -> list[str]:

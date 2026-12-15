@@ -25,6 +25,7 @@ class TestHealthAndPresetsRoutes:
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "HEALTHY"
+        assert data["execution_mode"] in ("SYNTHETIC", "LIVE")
         assert data["invariants"]["deterministic_math"] is True
 
     def test_presets_list_endpoint(self) -> None:

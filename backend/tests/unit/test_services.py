@@ -394,28 +394,40 @@ class TestStorageAndCacheServices:
         """Verifies settings gemini key resolution."""
         from backend.app.config import Settings
 
-        # Default demo mode key
+        # Default demo mode key -> SYNTHETIC
         s1 = Settings(GEMINI_API_KEY="demo_mode_key")
         assert not s1.is_live_gemini_enabled
+        assert s1.execution_mode == "SYNTHETIC"
         assert s1.effective_gemini_key == "demo_mode_key"
 
-        # Explicit live key
-        s2 = Settings(GEMINI_API_KEY="AIzaSyLiveCustomKey123")
+        # DEMO_MODE=True must block live API calls even if a key is supplied
+        s_demo_with_key = Settings(DEMO_MODE=True, GEMINI_API_KEY="AIzaSyLiveCustomKey123")
+        assert not s_demo_with_key.is_live_gemini_enabled
+        assert s_demo_with_key.execution_mode == "SYNTHETIC"
+
+        # Explicit live key requires DEMO_MODE=False
+        s2 = Settings(DEMO_MODE=False, GEMINI_API_KEY="AIzaSyLiveCustomKey123")
         assert s2.is_live_gemini_enabled
+        assert s2.execution_mode == "LIVE"
         assert s2.effective_gemini_key == "AIzaSyLiveCustomKey123"
 
-        # Fallback to os.environ GEMINI_API_KEY
+        # Fallback to os.environ GEMINI_API_KEY (when DEMO_MODE=False)
         import os
         from unittest.mock import patch
 
         with patch.dict(os.environ, {"GEMINI_API_KEY": "AIzaSyEnvKey999"}):
-            s3 = Settings(GEMINI_API_KEY="demo_mode_key")
+            s_blocked = Settings(DEMO_MODE=True, GEMINI_API_KEY="demo_mode_key")
+            assert not s_blocked.is_live_gemini_enabled
+            assert s_blocked.execution_mode == "SYNTHETIC"
+
+            s3 = Settings(DEMO_MODE=False, GEMINI_API_KEY="demo_mode_key")
             assert s3.effective_gemini_key == "AIzaSyEnvKey999"
             assert s3.is_live_gemini_enabled
+            assert s3.execution_mode == "LIVE"
 
-        # Fallback to os.environ GOOGLE_API_KEY
+        # Fallback to os.environ GOOGLE_API_KEY (when DEMO_MODE=False)
         with patch.dict(os.environ, {"GOOGLE_API_KEY": "AIzaSyGoogleKey888"}, clear=True):
-            s4 = Settings(GEMINI_API_KEY="")
+            s4 = Settings(DEMO_MODE=False, GEMINI_API_KEY="")
             assert s4.effective_gemini_key == "AIzaSyGoogleKey888"
             assert s4.is_live_gemini_enabled
 
@@ -429,19 +441,26 @@ class TestStorageAndCacheServices:
             s_gcp = Settings()
             assert s_gcp.effective_project_id == "gcp-proj-456"
 
-        # Vertex AI ADC resolution variants
+        # Vertex AI ADC resolution variants: DEMO_MODE=True must block even under Cloud Run K_SERVICE
         s_demo = Settings(DEMO_MODE=True)
         assert not s_demo.is_vertex_ai_enabled
 
         with patch.dict(os.environ, {"K_SERVICE": "festivapulse-api"}):
-            s_cloudrun = Settings(DEMO_MODE=True)
-            assert s_cloudrun.is_vertex_ai_enabled
-            assert s_cloudrun.is_live_gemini_enabled
+            s_cloudrun_demo = Settings(DEMO_MODE=True)
+            assert not s_cloudrun_demo.is_vertex_ai_enabled
+            assert not s_cloudrun_demo.is_live_gemini_enabled
+            assert s_cloudrun_demo.execution_mode == "SYNTHETIC"
+
+            s_cloudrun_live = Settings(DEMO_MODE=False)
+            assert s_cloudrun_live.is_vertex_ai_enabled
+            assert s_cloudrun_live.is_live_gemini_enabled
+            assert s_cloudrun_live.execution_mode == "LIVE"
 
         s_live_demo_false = Settings(DEMO_MODE=False)
         with patch.dict(os.environ, {"GOOGLE_CLOUD_PROJECT": "genai-apac-2026-491004"}):
             assert s_live_demo_false.is_vertex_ai_enabled
             assert s_live_demo_false.is_live_gemini_enabled
+            assert s_live_demo_false.execution_mode == "LIVE"
 
     def test_storage_service_sqlite_persistence_and_deserialization(self, tmp_path) -> None:
         """Verifies storage service sqlite persistence and deserialization."""
